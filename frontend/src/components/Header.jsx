@@ -45,6 +45,7 @@ function Header() {
 
           {user && <NavLink to="/orders" className={linkClass}>My orders</NavLink>}
 
+
           <NavLink to="/cart" className={linkClass}>
             Cart
             {count > 0 && (

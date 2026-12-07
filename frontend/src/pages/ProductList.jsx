@@ -141,7 +141,7 @@ function ProductList() {
       )}
 
       {!loading && products.length > 0 && (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -152,7 +152,7 @@ function ProductList() {
       {!loading && (hasPrev || hasNext) && (
         <div className="mt-8 flex items-center justify-center gap-4">
           <button className="btn-outline" disabled={!hasPrev} onClick={() => update({ page: page - 1 })}>
-            ← Previous
+            ← Previous 
           </button>
           <span className="text-sm font-medium text-stone-600">Page {page}</span>
           <button className="btn-outline" disabled={!hasNext} onClick={() => update({ page: page + 1 })}>

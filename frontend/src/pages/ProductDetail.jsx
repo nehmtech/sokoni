@@ -111,6 +111,7 @@ function ProductDetail() {
       <Link to="/" className="text-sm font-medium text-emerald-700 hover:underline">
         ← Back to products
       </Link>
+      
 
       <div className="card mt-4 grid gap-8 p-4 sm:p-6 md:grid-cols-2">
         {/* image */}
@@ -184,6 +185,7 @@ function ProductDetail() {
             )}
           </div>
         </div>
+
       </div>
 
       {/* reviews */}

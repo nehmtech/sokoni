@@ -14,4 +14,5 @@ export function formatPrice(value) {
 export function asList(data) {
   if (Array.isArray(data)) return data;
   return data?.results ?? [];
+  
 }

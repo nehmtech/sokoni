@@ -9,6 +9,7 @@ export function Loading({ text = "Loading..." }) {
   );
 }
 
+
 export function ErrorBox({ message }) {
   if (!message) return null;
   return (

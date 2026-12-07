@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import transaction
 from rest_framework import generics
 from rest_framework.decorators import api_view, permission_classes
@@ -6,6 +7,7 @@ from rest_framework.filters import SearchFilter
 from rest_framework.permissions import AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
+from . import paypal  # PAYPAL: our small helper in core/paypal.py
 from .models import (
     User, Vendor, Category, Product,
     Cart, CartItem, Order, OrderItem, Payment, Review,
@@ -32,9 +34,10 @@ def get_vendor(user):
 
 def orders_with_items():
     """Orders with their customer and items loaded in a few queries, not one per row."""
-    return Order.objects.select_related("customer").prefetch_related(
+    return Order.objects.select_related("customer", "payment").prefetch_related(
         "orderitem_set__product", "orderitem_set__vendor"
     )
+
 
 
 # ---------- USERS ----------
@@ -266,6 +269,57 @@ class PaymentList(generics.ListCreateAPIView):
         if order.customer_id != self.request.user.id:
             raise ValidationError("This is not your order.")
         serializer.save(amount=order.total_amount)  # use the real total, not the client's number
+
+
+# ---------- PAYPAL ----------
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def paypal_config(request):
+    """GET -> {"client_id": "..."}  The client id is public; the SECRET never leaves the server."""
+    return Response({"client_id": settings.PAYPAL_CLIENT_ID})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def paypal_create(request):
+    """POST {"order": 5} -> {"id": "<paypal order id>"}  Called when the PayPal button is clicked."""
+    order = generics.get_object_or_404(Order, pk=request.data.get("order"), customer=request.user)
+
+    # the amount comes from OUR database, never from the browser
+    amount_usd = float(order.total_amount) / settings.KES_PER_USD
+    try:
+        paypal_order_id = paypal.create_order(amount_usd, reference=order.id)
+    except Exception as error:
+        raise ValidationError(f"PayPal error: {error}")
+
+    # remember that this order is being paid with PayPal (status stays "pending")
+    Payment.objects.update_or_create(
+        order=order,
+        defaults={"method": "paypal", "amount": order.total_amount,
+                  "status": "pending", "transaction_id": paypal_order_id},
+    )
+    return Response({"id": paypal_order_id})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def paypal_capture(request):
+    """POST {"order": 5, "paypal_order_id": "..."}  Called after the customer approves in the popup."""
+    order = generics.get_object_or_404(Order, pk=request.data.get("order"), customer=request.user)
+    try:
+        result = paypal.capture_order(request.data.get("paypal_order_id"))
+    except Exception as error:
+        raise ValidationError(f"PayPal error: {error}")
+
+    unit = result["purchase_units"][0]
+    if result["status"] != "COMPLETED" or unit["reference_id"] != str(order.id):
+        Payment.objects.filter(order=order).update(status="failed")
+        raise ValidationError("PayPal payment was not completed.")
+
+    # save PayPal's capture id: you can search for it in the sandbox dashboard
+    capture_id = unit["payments"]["captures"][0]["id"]
+    Payment.objects.filter(order=order).update(status="paid", transaction_id=capture_id)
+    return Response({"status": "paid", "transaction_id": capture_id})
 
 
 # ---------- REVIEWS ----------

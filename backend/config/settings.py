@@ -153,7 +153,7 @@ REST_FRAMEWORK = {
     ],
     # Every list endpoint is split into pages of this size
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
-    "PAGE_SIZE": 6,
+    "PAGE_SIZE": 4,
 }
 
 
@@ -172,3 +172,10 @@ CORS_ALLOW_METHODS = (
     "PUT",
 )
 
+
+
+# PAYPAL: values come from the .env file (sandbox = test money)
+PAYPAL_CLIENT_ID = os.getenv("PAYPAL_CLIENT_ID", "")
+PAYPAL_SECRET = os.getenv("PAYPAL_SECRET", "")
+PAYPAL_API_URL = os.getenv("PAYPAL_API_URL", "https://api-m.sandbox.paypal.com")
+KES_PER_USD = float(os.getenv("KES_PER_USD", "130"))  # PayPal can't charge in KES

@@ -16,6 +16,7 @@ export function clearCredentials() {
   localStorage.removeItem(AUTH_KEY);
 }
 
+
 export function hasCredentials() {
   return Boolean(localStorage.getItem(AUTH_KEY));
 }
@@ -79,6 +80,7 @@ export const registerUser = (data) =>
 export const loginUser = (username, password) =>
   request("/auth/login/", { method: "POST", body: { username, password } });
 
+
 export const getMe = () => request("/auth/me/");
 
 /* ---------- shop ---------- */
@@ -88,15 +90,17 @@ export function getProducts({ search = "", category = "", page = 1 } = {}) {
   if (search) params.set("search", search);
   if (category) params.set("category", category);
   if (page > 1) params.set("page", page);
-  const query = params.toString();
+  const query = params.toString(); 
   return request(`/products/${query ? `?${query}` : ""}`);
 }
+
 
 export const getProduct = (slug) => request(`/products/${slug}/`);
 export const getCategories = () => request("/categories/");
 
 /* ---------- cart ---------- */
 export const getCart = () => request("/cart/");
+
 
 export const addToCart = (productId, quantity = 1) =>
   request("/cart/add/", {
@@ -115,6 +119,22 @@ export const getOrders = () => request("/orders/");
 
 export const createPayment = (orderId, method) =>
   request("/payments/", { method: "POST", body: { order: orderId, method } });
+
+/* ---------- PAYPAL ---------- */
+// GET -> { client_id } (public id only, the secret stays in backend/.env)
+export const getPayPalConfig = () => request("/payments/paypal/config/");
+
+// step 1: backend asks PayPal to create an order -> { id: "<paypal order id>" }
+export const createPayPalOrder = (orderId) =>
+  request("/payments/paypal/create/", { method: "POST", body: { order: orderId } });
+
+// step 2: after the customer approves in the popup, backend takes the money
+export const capturePayPalOrder = (orderId, paypalOrderId) =>
+  request("/payments/paypal/capture/", {
+    method: "POST",
+    body: { order: orderId, paypal_order_id: paypalOrderId },
+  });
+
 
 /* ---------- reviews ---------- */
 export const getReviews = (productId) => request(`/reviews/?product=${productId}`);

@@ -5,6 +5,7 @@ from .views import (
     RegisterView, MeView, CategoryList, VendorList, ProductList, ProductDetail,
     CartView, add_to_cart, CartItemDelete, OrderList, OrderDetail, checkout,
     VendorSales, PaymentList, ReviewList,
+    paypal_config, paypal_create, paypal_capture,  # PAYPAL
 )
 
 urlpatterns = [
@@ -32,5 +33,8 @@ urlpatterns = [
 
     # payments and reviews
     path("payments/", PaymentList.as_view()),
+    path("payments/paypal/config/", paypal_config),    # PAYPAL: gives the browser the client id
+    path("payments/paypal/create/", paypal_create),    # PAYPAL: step 1, create the PayPal order
+    path("payments/paypal/capture/", paypal_capture),  # PAYPAL: step 2, take the money
     path("reviews/", ReviewList.as_view()),
 ]

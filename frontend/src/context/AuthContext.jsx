@@ -12,6 +12,7 @@ import {
 // without passing props down through every level.
 const AuthContext = createContext(null);
 
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false); // false until we know if someone is logged in

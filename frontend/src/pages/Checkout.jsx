@@ -4,21 +4,26 @@ import { checkout, createPayment } from "../api";
 import { useCart } from "../context/CartContext";
 import { formatPrice } from "../utils";
 import { Empty, ErrorBox, Loading } from "../components/Status";
+import PayPalButton from "../components/PayPalButton"; // PAYPAL
 
 const METHODS = [
-  { value: "mobile_money", label: "Mobile Money" },
-  { value: "card", label: "Card" },
+  // PAYPAL: these gateways are not available yet
+  // { value: "mobile_money", label: "Mobile Money" },
+  // { value: "card", label: "Card" },
+  { value: "paypal", label: "PayPal (sandbox)" },
   { value: "cash", label: "Cash on Delivery" },
 ];
+
 
 function Checkout() {
   const { items, total, loading, refresh } = useCart();
   const navigate = useNavigate();
 
   const [address, setAddress] = useState("");
-  const [method, setMethod] = useState("mobile_money");
+  const [method, setMethod] = useState("paypal");
   const [error, setError] = useState("");
   const [placing, setPlacing] = useState(false);
+  const [paypalOrder, setPaypalOrder] = useState(null); // PAYPAL: order waiting to be paid
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -28,6 +33,14 @@ function Checkout() {
     try {
       // 1. turn the cart into an order
       const order = await checkout(address.trim());
+
+      // PAYPAL: don't leave the page yet, show the PayPal button for this order
+      if (method === "paypal") {
+        setPaypalOrder(order);
+        await refresh(); // the cart is now empty
+        return;
+      }
+
       // 2. record how the customer will pay
       try {
         await createPayment(order.id, method);
@@ -40,6 +53,24 @@ function Checkout() {
       setError(err.message);
       setPlacing(false);
     }
+  }
+
+  // PAYPAL: the order exists, now the customer pays for it
+  if (paypalOrder) {
+    return (
+      <div className="mx-auto max-w-md px-4 py-10">
+        <div className="card space-y-4 p-6">
+          <h1 className="text-xl font-extrabold">Pay for order #{paypalOrder.id}</h1>
+          <p className="text-sm text-stone-600">
+            Total: {formatPrice(paypalOrder.total_amount)} (charged in USD by PayPal)
+          </p>
+          <PayPalButton
+            orderId={paypalOrder.id}
+            onPaid={() => navigate("/orders", { state: { placed: paypalOrder.id } })}
+          />
+        </div>
+      </div>
+    );
   }
 
   if (loading) return <Loading />;
@@ -99,7 +130,11 @@ function Checkout() {
           <ErrorBox message={error} />
 
           <button className="btn w-full" disabled={placing}>
-            {placing ? "Placing order..." : `Place order · ${formatPrice(total)}`}
+            {placing
+              ? "Placing order..."
+              : method === "paypal"
+                ? `Continue to PayPal · ${formatPrice(total)}`
+                : `Place order · ${formatPrice(total)}`}
           </button>
         </form>
 

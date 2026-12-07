@@ -13,7 +13,7 @@ function Stars({ value = 0, onChange }) {
           }`}
           aria-label={`${n} star${n > 1 ? "s" : ""}`}
         >
-          ★
+          ★ 
         </button>
       ))}
     </span>

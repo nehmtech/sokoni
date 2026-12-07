@@ -85,11 +85,14 @@ class OrderItemSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(source="orderitem_set", many=True, read_only=True)
     customer_name = serializers.CharField(source="customer.username", read_only=True)
+    # PAYPAL: so the Orders page can show "paid" / "pending" (empty if no payment yet)
+    payment_status = serializers.CharField(source="payment.status", read_only=True)
+    payment_method = serializers.CharField(source="payment.method", read_only=True)
 
     class Meta:
         model = Order
         fields = ["id", "customer", "customer_name", "address",
-                  "status", "total_amount", "items"]
+                  "status", "total_amount", "items", "payment_status", "payment_method"]
         read_only_fields = ["customer", "status", "total_amount"]
 
 

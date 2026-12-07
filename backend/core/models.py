@@ -100,8 +100,10 @@ class OrderItem(models.Model):
 
 class Payment(models.Model):
     METHOD_CHOICES = [
-        ("card", "Card"),
-        ("mobile_money", "Mobile Money"),
+        # PAYPAL: card and mobile money gateways are not available yet
+        # ("card", "Card"),
+        # ("mobile_money", "Mobile Money"),
+        ("paypal", "PayPal"),
         ("cash", "Cash on Delivery"),
     ]
     STATUS_CHOICES = [

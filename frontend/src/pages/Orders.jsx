@@ -52,13 +52,23 @@ function Orders() {
               <div>
                 <h2 className="font-bold">Order #{order.id}</h2>
                 <p className="text-xs text-stone-500">Deliver to: {order.address}</p>
+                {/* PAYPAL: payment info sent by the backend */}
+                {order.payment_status && (
+                  <p className="text-xs text-stone-500">
+                    Payment: {order.payment_method} ·{" "}
+                    <span className={order.payment_status === "paid" ? "font-semibold text-emerald-700" : "font-semibold text-amber-700"}>
+                      {order.payment_status}
+                    </span>
+                  </p>
+                )}
               </div>
               <span
                 className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
                   STATUS_STYLES[order.status] ?? "bg-stone-100 text-stone-700"
                 }`}
               >
-                {order.status}
+                {/* delivery status, separate from the payment status above */}
+                Delivery: {order.status}
               </span>
             </header>
 

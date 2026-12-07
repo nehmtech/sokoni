@@ -28,6 +28,7 @@ export function CartProvider({ children }) {
     refresh().finally(() => setLoading(false));
   }, [user]);
 
+
   async function add(productId, quantity = 1) {
     await addToCart(productId, quantity);
     await refresh();
@@ -43,6 +44,8 @@ export function CartProvider({ children }) {
     (sum, item) => sum + Number(item.product.price) * item.quantity,
     0,
   );
+
+  
 
   return (
     <CartContext.Provider value={{ items, count, total, loading, add, remove, refresh }}>
