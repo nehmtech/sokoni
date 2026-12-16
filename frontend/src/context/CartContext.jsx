@@ -1,5 +1,6 @@
+// THE CART: the items live on the server; this context keeps a copy for every page.
 import { createContext, useContext, useEffect, useState } from "react";
-import { addToCart, getCart, removeCartItem } from "../api";
+import { addToCart, getCart, removeCartItem, updateCartItem } from "../api";
 import { useAuth } from "./AuthContext";
 
 const CartContext = createContext(null);
@@ -34,6 +35,11 @@ export function CartProvider({ children }) {
     await refresh();
   }
 
+  async function update(itemId, quantity) {
+    await updateCartItem(itemId, quantity);
+    await refresh();
+  }
+
   async function remove(itemId) {
     await removeCartItem(itemId);
     await refresh();
@@ -48,7 +54,7 @@ export function CartProvider({ children }) {
   
 
   return (
-    <CartContext.Provider value={{ items, count, total, loading, add, remove, refresh }}>
+    <CartContext.Provider value={{ items, count, total, loading, add, update, remove, refresh }}>
       {children}
     </CartContext.Provider>
   );

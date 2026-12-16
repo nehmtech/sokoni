@@ -1,12 +1,12 @@
 """
 PAYPAL: the only file that talks to PayPal's servers.
 
-PayPal checkout in 3 steps:
-  1. get_access_token()  -> log in to PayPal with our client id + secret
-  2. create_order()      -> tell PayPal "this customer must pay X dollars"
-  3. capture_order()     -> after the customer approves in the popup, take the money
+  1. get_access_token()  log in to PayPal with our client id + secret
+  2. create_order()      "this customer must pay X dollars"
+  3. capture_order()     after the customer approves in the popup, take the money
+  4. refund_capture()    give the money back
 
-Kept simple on purpose for teaching (no retries, no webhooks).
+No webhooks are used, so it works on localhost (no ngrok needed).
 """
 import requests
 from django.conf import settings
@@ -24,32 +24,34 @@ def get_access_token():
     return response.json()["access_token"]
 
 
-
-def create_order(amount_usd, reference):
-    """Create a PayPal order and return its id (the popup needs this id)."""
+def _post(path, body):
+    """POST some JSON to PayPal with a fresh token and return the reply."""
     response = requests.post(
-        f"{settings.PAYPAL_API_URL}/v2/checkout/orders",
+        f"{settings.PAYPAL_API_URL}{path}",
         headers={"Authorization": f"Bearer {get_access_token()}"},
-        json={
-            "intent": "CAPTURE",
-            "purchase_units": [{
-                "reference_id": str(reference),  # our own order id, so we can match it later
-                "amount": {"currency_code": "USD", "value": f"{amount_usd:.2f}"},
-            }],
-        },
-        timeout=20,
-    )
-    response.raise_for_status()
-    return response.json()["id"]
-
-
-def capture_order(paypal_order_id):
-    """Take the money for an order the customer approved. Returns PayPal's full reply."""
-    response = requests.post(
-        f"{settings.PAYPAL_API_URL}/v2/checkout/orders/{paypal_order_id}/capture",
-        headers={"Authorization": f"Bearer {get_access_token()}"},
-        json={},
+        json=body,
         timeout=20,
     )
     response.raise_for_status()
     return response.json()
+
+
+def create_order(amount_usd, reference):
+    """Create a PayPal order and return its id (the popup needs this id)."""
+    return _post("/v2/checkout/orders", {
+        "intent": "CAPTURE",
+        "purchase_units": [{
+            "reference_id": str(reference),  # our own order id, so we can match it later
+            "amount": {"currency_code": "USD", "value": f"{amount_usd:.2f}"},
+        }],
+    })["id"]
+
+
+def capture_order(paypal_order_id):
+    """Take the money for an order the customer approved. Returns PayPal's full reply."""
+    return _post(f"/v2/checkout/orders/{paypal_order_id}/capture", {})
+
+
+def refund_capture(capture_id):
+    """Send the whole captured amount back to the buyer."""
+    return _post(f"/v2/payments/captures/{capture_id}/refund", {})

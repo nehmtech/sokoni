@@ -1,3 +1,4 @@
+// SMALL HELPERS used everywhere: money, dates and lists.
 export const CURRENCY = "KSH. ";
 
 // 1500 -> "Ksh. 1,500.00"
@@ -15,4 +16,14 @@ export function asList(data) {
   if (Array.isArray(data)) return data;
   return data?.results ?? [];
   
+}
+
+// "2026-12-15T10:30:00Z" -> "15 Dec 2026"
+export function formatDate(value) {
+  if (!value) return "";
+  return new Date(value).toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }

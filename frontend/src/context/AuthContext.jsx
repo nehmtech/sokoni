@@ -1,3 +1,4 @@
+// WHO IS LOGGED IN: login, register, logout and the current user, for every page.
 import { createContext, useContext, useEffect, useState } from "react";
 import {
   clearCredentials,
@@ -51,13 +52,20 @@ export function AuthProvider({ children }) {
     return login(form.username, form.password);
   }
 
+  // PORTALS: reload the profile (after editing it, or after an admin changed our role)
+  async function refreshUser() {
+    const me = await getMe();
+    setUser(me);
+    return me;
+  }
+
   function logout() {
     clearCredentials();
     setUser(null);
   }
 
   return (
-    <AuthContext.Provider value={{ user, ready, login, register, logout }}>
+    <AuthContext.Provider value={{ user, ready, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

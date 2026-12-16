@@ -1,3 +1,4 @@
+// LOGIN GUARD: sends visitors who are not logged in to the login page.
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Loading } from "./Status";

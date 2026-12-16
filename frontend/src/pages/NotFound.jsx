@@ -1,3 +1,4 @@
+// 404: shown for any address that has no page.
 import { Link } from "react-router-dom";
 
 function NotFound() {

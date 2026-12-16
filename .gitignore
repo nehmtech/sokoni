@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+env/
+venv/
+.venv/
+
+# local data and secrets (never commit these)
+.env
+*.sqlite3
+backend/media/
+staticfiles/
+
+# Node
+node_modules/
+dist/
+
+# editors
+.DS_Store
+.vscode/

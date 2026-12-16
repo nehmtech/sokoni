@@ -20,7 +20,10 @@ function loadPayPalScript() {
           script.onerror = () => reject(new Error("Could not load PayPal."));
           document.body.appendChild(script);
         }),
-    );
+    ).catch((err) => {
+      scriptPromise = null; // allow a retry next time
+      throw err;
+    });
   }
   return scriptPromise;
 }
@@ -31,10 +34,13 @@ function PayPalButton({ orderId, onPaid }) {
 
   useEffect(() => {
     let buttons;
+    let cancelled = false; // set when React removes (or re-runs) this effect
+
     loadPayPalScript()
       .then((paypal) => {
-        if (!containerRef.current) return;
-        containerRef.current.innerHTML = ""; // avoid two buttons in React dev mode
+        // React's development mode runs effects twice: only the live one may draw
+        if (cancelled || !containerRef.current) return;
+        containerRef.current.innerHTML = "";
 
         buttons = paypal.Buttons({
           // 2. button clicked: ask OUR backend to create the PayPal order
@@ -51,11 +57,15 @@ function PayPalButton({ orderId, onPaid }) {
           onCancel: () => setError("Payment cancelled. You can try again."),
           onError: (err) => setError(err?.message || "PayPal payment failed."),
         });
-        buttons.render(containerRef.current);
+        // rejects if the box disappeared meanwhile, which is harmless
+        buttons.render(containerRef.current).catch(() => {});
       })
-      .catch((err) => setError(err.message));
+      .catch((err) => !cancelled && setError(err.message));
 
-    return () => buttons?.close?.();
+    return () => {
+      cancelled = true;
+      buttons?.close?.().catch(() => {});
+    };
   }, [orderId]);
 
   return (

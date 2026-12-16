@@ -1,7 +1,9 @@
+// SIGN UP. The server checks the password strength and that the email is new.
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { ErrorBox } from "../components/Status";
+import AuthShell from "../components/AuthShell";
 
 function Register() {
   const { register } = useAuth();
@@ -32,13 +34,8 @@ function Register() {
   }
 
   return (
-    <div className="mx-auto max-w-md px-4 py-12">
-      <form onSubmit={handleSubmit} className="card space-y-5 p-6">
-        <div>
-          <h1 className="text-2xl font-extrabold">Create your account</h1>
-          <p className="text-sm text-stone-500">Join Sokoni and start shopping.</p>
-        </div>
-
+    <AuthShell title="Create your account" subtitle="Join Sokoni and start shopping.">
+      <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <label htmlFor="username" className="label">Username</label>
           <input id="username" name="username" required autoFocus
@@ -59,9 +56,9 @@ function Register() {
 
         <div>
           <label htmlFor="password" className="label">Password</label>
-          <input id="password" name="password" type="password" required minLength={6}
+          <input id="password" name="password" type="password" required minLength={8}
             value={form.password} onChange={handleChange} className="input" />
-          <p className="mt-1 text-xs text-stone-500">At least 6 characters.</p>
+          <p className="mt-1 text-xs text-stone-500">At least 8 characters, not a common password.</p>
         </div>
 
         <ErrorBox message={error} />
@@ -77,7 +74,7 @@ function Register() {
           </Link>
         </p>
       </form>
-    </div>
+    </AuthShell>
   );
 }
 

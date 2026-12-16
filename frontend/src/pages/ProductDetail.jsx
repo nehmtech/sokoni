@@ -1,3 +1,4 @@
+// ONE PRODUCT: picture, price, add to cart, wishlist and reviews.
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { createReview, getProduct, getReviews } from "../api";
@@ -5,6 +6,8 @@ import { asList, formatPrice } from "../utils";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
 import Stars from "../components/Stars";
+import { HeartButton } from "../components/ProductCard";
+import { useToast } from "../context/ToastContext";
 import { ErrorBox, Loading } from "../components/Status";
 
 function ProductDetail() {
@@ -13,6 +16,7 @@ function ProductDetail() {
   const { add } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
+  const toast = useToast();
 
   const [product, setProduct] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -21,7 +25,6 @@ function ProductDetail() {
 
   const [quantity, setQuantity] = useState(1);
   const [adding, setAdding] = useState(false);
-  const [message, setMessage] = useState("");
   const [cartError, setCartError] = useState("");
 
   const [rating, setRating] = useState(5);
@@ -63,11 +66,10 @@ function ProductDetail() {
       return;
     }
     setAdding(true);
-    setMessage("");
     setCartError("");
     try {
       await add(product.id, quantity);
-      setMessage("Added to your cart!");
+      toast("Added to your cart");
     } catch (err) {
       setCartError(err.message);
     } finally {
@@ -115,7 +117,8 @@ function ProductDetail() {
 
       <div className="card mt-4 grid gap-8 p-4 sm:p-6 md:grid-cols-2">
         {/* image */}
-        <div className="aspect-square overflow-hidden rounded-xl bg-stone-100">
+        <div className="relative aspect-square overflow-hidden rounded-xl bg-stone-100">
+          <HeartButton productId={product.id} className="absolute right-3 top-3" />
           {product.image ? (
             <img src={product.image} alt={product.title} className="h-full w-full object-cover" />
           ) : (
@@ -177,12 +180,7 @@ function ProductDetail() {
 
           <div className="mt-3 space-y-2">
             <ErrorBox message={cartError} />
-            {message && (
-              <p className="text-sm font-medium text-emerald-700">
-                {message}{" "}
-                <Link to="/cart" className="underline">View cart</Link>
-              </p>
-            )}
+            <Link to="/cart" className="text-sm font-semibold text-emerald-700 underline">View cart</Link>
           </div>
         </div>
 
@@ -210,7 +208,8 @@ function ProductDetail() {
         </div>
 
         <div className="md:col-span-2">
-          <h2 className="mb-4 text-xl font-bold">Write a review</h2>
+          <h2 className="mb-1 text-xl font-bold">Write a review</h2>
+          <p className="mb-3 text-xs text-stone-500">For buyers who have received this product.</p>
           {user ? (
             <form onSubmit={handleReview} className="card space-y-4 p-4">
               <div>
