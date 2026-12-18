@@ -108,6 +108,7 @@ npm run build
 | [API reference](docs/API.md) | need the list of addresses |
 | [PayPal](docs/PAYPAL.md) | want online payments to work |
 | [Email](docs/EMAIL.md) | want real emails to be sent |
+| [Docker notes](dockernotes.md) | want to learn containers and deploy on Railway |
 
 ## This is not ready for real customers
 
